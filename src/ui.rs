@@ -71,7 +71,7 @@ fn render_header(frame: &mut Frame, app: &App, area: ratatui::layout::Rect) {
         scroll_span,
         pending_span,
         Span::styled(
-            "  [^C] quit  [↑↓] history  [PgUp/Dn] scroll  [^U] clear input",
+            "  [drag] select  [^⇧C] copy  [^C] quit  [↑↓] history  [PgUp/Dn] scroll",
             Style::default().fg(Color::DarkGray),
         ),
     ]))
@@ -99,17 +99,29 @@ fn render_output(frame: &mut Frame, app: &App, area: ratatui::layout::Rect) {
         })
         .height as usize;
 
-    let items: Vec<ListItem> = app
-        .output
-        .iter()
-        .map(|line| ListItem::new(Line::from(Span::styled(line.clone(), line_style(line)))))
-        .collect();
-
-    let total = items.len();
+    let total = app.output.len();
     let visible = output_height.min(total);
     let end = total.saturating_sub(app.scroll_offset);
     let start = end.saturating_sub(visible);
-    let visible_items: Vec<ListItem> = items.into_iter().skip(start).take(visible).collect();
+    let visible_items: Vec<ListItem> = app.output.iter().enumerate().skip(start).take(visible).map(|(idx, line)| {
+        let Some((a, b)) = app.selection else {
+            return ListItem::new(Line::from(Span::styled(line.clone(), line_style(line))));
+        };
+        let (first, last) = if a <= b { (a, b) } else { (b, a) };
+        let chars: Vec<char> = line.chars().collect();
+        let selected_start = if idx >= first.0 && idx <= last.0 {
+            Some(if idx == first.0 { first.1 } else { 0 }..if idx == last.0 { last.1.saturating_add(1) } else { chars.len() })
+        } else { None };
+        let mut spans = Vec::new();
+        for (col, ch) in chars.iter().enumerate() {
+            let mut style = line_style(line);
+            if selected_start.as_ref().is_some_and(|range| range.contains(&col)) {
+                style = style.bg(Color::LightBlue).fg(Color::Black);
+            }
+            spans.push(Span::styled(ch.to_string(), style));
+        }
+        ListItem::new(Line::from(spans))
+    }).collect();
 
     let list = List::new(visible_items).block(
         Block::default()

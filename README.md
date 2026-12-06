@@ -23,6 +23,7 @@ A terminal UI for interacting with AT command IoT devices over serial. Built wit
 
 - Send AT commands with correct `\r\n` framing
 - Scrollable output with mouse wheel and PgUp/PgDn
+- Select output text by dragging with the mouse; press Ctrl+Shift+C to copy the selection
 - Command history browsed with arrow keys
 - Color-coded output — sent commands in yellow, `OK` and terminal responses in green, errors in red
 - Input border turns magenta while waiting for a reply
@@ -66,7 +67,6 @@ sudo usermod -aG dialout $USER
 | `←` / `→`           | Move cursor                |
 | `Home` / `End`      | Jump to start/end of input |
 | `Backspace` / `Del` | Delete character           |
-| `^U`                | Clear input line           |
 | `^W`                | Delete word before cursor  |
 | `PgUp` / `PgDn`     | Scroll output (10 lines)   |
 | Scroll wheel        | Scroll output (3 lines)    |

@@ -18,6 +18,8 @@ pub struct App {
     pub pending: VecDeque<PendingItem>,
     pub read_state: ReadState,
     pub read_deadline: std::time::Instant,
+    pub selection: Option<((usize, usize), (usize, usize))>,
+    pub selecting: bool,
 }
 
 impl App {
@@ -37,6 +39,8 @@ impl App {
             pending: VecDeque::new(),
             read_state: ReadState::Idle,
             read_deadline: std::time::Instant::now(),
+            selection: None,
+            selecting: false,
         }
     }
 
