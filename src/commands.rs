@@ -1,6 +1,10 @@
 //! Internal terminal commands (`:exit`, `:read`, `:save`, `:clear`).
+//! `:quit` & `:q` are aliased to `:exit`
 
-use std::{sync::{Arc, Mutex}, time::Duration};
+use std::{
+    sync::{Arc, Mutex},
+    time::Duration,
+};
 
 use serialport::SerialPort;
 
@@ -17,6 +21,8 @@ pub fn dispatch(
 ) -> bool {
     match parse(raw) {
         ("exit", _) => return true,
+        ("quit", _) => return true,
+        ("q", _) => return true,
 
         ("read", Some(path)) => cmd_read(app, path),
         ("read", None) => app.push_output("✖ usage: :read <file>"),
