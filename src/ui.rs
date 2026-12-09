@@ -77,7 +77,7 @@ fn render_header(frame: &mut Frame, app: &App, area: ratatui::layout::Rect) {
         Block::default()
             .borders(Borders::ALL)
             .border_style(Style::default().fg(Color::Blue))
-            .border_type(BorderType::Rounded)
+            .border_type(BorderType::Thick)
             .title(Span::styled(
                 " atterm ",
                 Style::default()
@@ -143,7 +143,7 @@ fn render_output(frame: &mut Frame, app: &App, area: ratatui::layout::Rect) {
         Block::default()
             .borders(Borders::ALL)
             .border_style(Style::default().fg(Color::DarkGray))
-            .border_type(BorderType::Rounded)
+            .border_type(BorderType::Thick)
             .title(Span::styled(
                 format!(" Output ({} lines) ", total),
                 Style::default().fg(Color::DarkGray),
@@ -169,7 +169,7 @@ fn render_input(frame: &mut Frame, app: &App, area: ratatui::layout::Rect) {
             Block::default()
                 .borders(Borders::ALL)
                 .border_style(Style::default().fg(border_color))
-                .border_type(BorderType::Rounded)
+                .border_type(BorderType::Thick)
                 .title(Span::styled(" Command ", Style::default().fg(Color::Cyan))),
         );
 
