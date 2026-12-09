@@ -1,6 +1,9 @@
 //! Keyboard and mouse event handling.
 
-use std::{sync::{Arc, Mutex}, time::Duration};
+use std::{
+    sync::{Arc, Mutex},
+    time::Duration,
+};
 
 use anyhow::Result;
 use crossterm::event::{self, Event, KeyCode, KeyModifiers, MouseButton, MouseEventKind};
@@ -14,10 +17,7 @@ use crate::{
 };
 
 /// Poll for and handle one event. Returns true if the app should exit.
-pub fn handle(
-    app: &mut App,
-    write_port: &Option<Arc<Mutex<Box<dyn SerialPort>>>>,
-) -> Result<bool> {
+pub fn handle(app: &mut App, write_port: &Option<Arc<Mutex<Box<dyn SerialPort>>>>) -> Result<bool> {
     if !event::poll(Duration::from_millis(READ_TIMEOUT_MS))? {
         return Ok(false);
     }
@@ -37,8 +37,7 @@ fn handle_key(
     write_port: &Option<Arc<Mutex<Box<dyn SerialPort>>>>,
     key: crossterm::event::KeyEvent,
 ) -> Result<bool> {
-    if matches!(key.code, KeyCode::Char('c' | 'C'))
-        && key.modifiers.contains(KeyModifiers::CONTROL)
+    if matches!(key.code, KeyCode::Char('c' | 'C')) && key.modifiers.contains(KeyModifiers::CONTROL)
     {
         if key.modifiers.contains(KeyModifiers::SHIFT) {
             copy_selection(app);
@@ -91,8 +90,7 @@ fn handle_key(
 
         KeyCode::PageUp => {
             app.auto_scroll = false;
-            app.scroll_offset =
-                (app.scroll_offset + 10).min(app.output.len().saturating_sub(1));
+            app.scroll_offset = (app.scroll_offset + 10).min(app.output.len().saturating_sub(1));
         }
         KeyCode::PageDown => {
             if app.scroll_offset > 10 {
@@ -127,8 +125,7 @@ fn handle_mouse(app: &mut App, mouse: crossterm::event::MouseEvent) {
         MouseEventKind::Up(MouseButton::Left) => app.selecting = false,
         MouseEventKind::ScrollUp => {
             app.auto_scroll = false;
-            app.scroll_offset =
-                (app.scroll_offset + 3).min(app.output.len().saturating_sub(1));
+            app.scroll_offset = (app.scroll_offset + 3).min(app.output.len().saturating_sub(1));
         }
         MouseEventKind::ScrollDown => {
             if app.scroll_offset > 3 {
@@ -177,10 +174,20 @@ fn copy_selection(app: &App) {
             continue;
         };
         let chars: Vec<char> = line.chars().collect();
-        let from = if line_idx == start.0 { start.1.min(chars.len()) } else { 0 };
-        let to = if line_idx == end.0 { end.1.saturating_add(1).min(chars.len()) } else { chars.len() };
+        let from = if line_idx == start.0 {
+            start.1.min(chars.len())
+        } else {
+            0
+        };
+        let to = if line_idx == end.0 {
+            end.1.saturating_add(1).min(chars.len())
+        } else {
+            chars.len()
+        };
         selected.extend(chars[from..to].iter());
-        if line_idx != end.0 { selected.push('\n'); }
+        if line_idx != end.0 {
+            selected.push('\n');
+        }
     }
     let encoded = base64(selected.as_bytes());
     use std::io::Write;
@@ -198,8 +205,16 @@ fn base64(bytes: &[u8]) -> String {
             | chunk.get(2).copied().unwrap_or(0) as u32;
         out.push(TABLE[((n >> 18) & 63) as usize] as char);
         out.push(TABLE[((n >> 12) & 63) as usize] as char);
-        out.push(if chunk.len() > 1 { TABLE[((n >> 6) & 63) as usize] as char } else { '=' });
-        out.push(if chunk.len() > 2 { TABLE[(n & 63) as usize] as char } else { '=' });
+        out.push(if chunk.len() > 1 {
+            TABLE[((n >> 6) & 63) as usize] as char
+        } else {
+            '='
+        });
+        out.push(if chunk.len() > 2 {
+            TABLE[(n & 63) as usize] as char
+        } else {
+            '='
+        });
     }
     out
 }

@@ -111,11 +111,11 @@ pub fn tick_pending(app: &mut App, write_port: &Option<Arc<Mutex<Box<dyn SerialP
                     }
                     PendingItem::Command(cmd) => {
                         if let Some(ref port_lock) = write_port {
-                            app.push_output(format!("▶ {}", cmd));
+                            app.push_output(format!("> {}", cmd));
                             let mut port = port_lock.lock().unwrap();
                             let payload = frame_command(&cmd);
                             if let Err(e) = port.write_all(payload.as_bytes()) {
-                                app.push_output(format!("✖ write error: {e}"));
+                                app.push_output(format!("[Err]: {e}"));
                                 app.pending.clear();
                             } else {
                                 let _ = port.flush();
@@ -136,7 +136,7 @@ pub fn tick_pending(app: &mut App, write_port: &Option<Arc<Mutex<Box<dyn SerialP
         }
         ReadState::WaitingReply => {
             if Instant::now() >= app.read_deadline {
-                app.push_output("✖ :read timeout waiting for reply, aborting".to_owned());
+                app.push_output("[ERR] read timeout waiting for reply, aborting".to_owned());
                 app.read_state = ReadState::Idle;
             }
         }
@@ -153,11 +153,11 @@ pub fn send_command(
         let mut port = port_lock.lock().unwrap();
         let payload = frame_command(cmd);
         if let Err(e) = port.write_all(payload.as_bytes()) {
-            app.push_output(format!("✖ write error: {e}"));
+            app.push_output(format!("[Err]: {e}"));
         } else {
             let _ = port.flush();
         }
     } else {
-        app.push_output("✖ not connected".to_owned());
+        app.push_output("[ERR] not connected".to_owned());
     }
 }

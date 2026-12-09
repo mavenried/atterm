@@ -25,17 +25,17 @@ pub fn dispatch(
         ("q", _) => return true,
 
         ("read", Some(path)) => cmd_read(app, path),
-        ("read", None) => app.push_output("✖ usage: :read <file>"),
+        ("read", None) => app.push_output("[ERR] usage: :read <file>"),
 
         ("save", Some(path)) => cmd_save(app, path),
-        ("save", None) => app.push_output("✖ usage: :save <file>"),
+        ("save", None) => app.push_output("[ERR] usage: :save <file>"),
 
         ("clear", _) => {
             app.output.clear();
             app.scroll_offset = 0;
         }
 
-        (unknown, _) => app.push_output(format!("✖ unknown command: :{}", unknown)),
+        (unknown, _) => app.push_output(format!("[ERR] unknown command: :{}", unknown)),
     }
 
     let _ = write_port;
@@ -59,7 +59,7 @@ fn cmd_read(app: &mut App, path: &str) {
     };
 
     match std::fs::read_to_string(&path) {
-        Err(e) => app.push_output(format!("✖ read: {e}")),
+        Err(e) => app.push_output(format!("[ERR] read: {e}")),
         Ok(contents) => {
             let items: Vec<PendingItem> = contents
                 .lines()
@@ -76,7 +76,7 @@ fn cmd_read(app: &mut App, path: &str) {
                     }
                 })
                 .collect();
-            app.push_output(format!("✔ queuing {} items from {}", items.len(), path));
+            app.push_output(format!("[OK] queuing {} items from {}", items.len(), path));
             for item in items {
                 app.pending.push_back(item);
             }
@@ -97,7 +97,7 @@ fn cmd_save(app: &mut App, path: &str) {
         .join("\n")
         + "\n";
     match std::fs::write(path, contents) {
-        Ok(_) => app.push_output(format!("✔ saved {} commands to {}", cmds.len(), path)),
-        Err(e) => app.push_output(format!("✖ save: {e}")),
+        Ok(_) => app.push_output(format!("[OK] saved {} commands to {}", cmds.len(), path)),
+        Err(e) => app.push_output(format!("[ERR] save: {e}")),
     }
 }

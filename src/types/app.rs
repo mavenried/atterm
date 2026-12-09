@@ -59,7 +59,7 @@ impl App {
         if cmd.is_empty() {
             return None;
         }
-        self.push_output(format!("▶ {}", cmd));
+        self.push_output(format!("> {}", cmd));
         if self.history.last().map(|s| s.as_str()) != Some(&cmd) {
             self.history.push(cmd.clone());
         }

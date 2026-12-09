@@ -1,5 +1,3 @@
-//! Terminal UI rendering.
-
 use ratatui::{
     layout::{Constraint, Direction, Layout, Margin},
     style::{Color, Modifier, Style},
@@ -32,8 +30,8 @@ pub fn ui(frame: &mut Frame, app: &App) {
 
 fn render_header(frame: &mut Frame, app: &App, area: ratatui::layout::Rect) {
     let (status_text, status_color) = match &app.status {
-        ConnectionStatus::Connected => ("● CONNECTED", Color::Green),
-        ConnectionStatus::Disconnected => ("○ DISCONNECTED", Color::Yellow),
+        ConnectionStatus::Connected => ("CONNECTED   ", Color::Green),
+        ConnectionStatus::Disconnected => ("DISCONNECTED", Color::Yellow),
         ConnectionStatus::Error(e) => (e.as_str(), Color::Red),
     };
 
@@ -71,7 +69,7 @@ fn render_header(frame: &mut Frame, app: &App, area: ratatui::layout::Rect) {
         scroll_span,
         pending_span,
         Span::styled(
-            "  [drag] select  [^⇧C] copy  [^C] quit  [↑↓] history  [PgUp/Dn] scroll",
+            "  [drag] select  [C-S-c] copy  [C-c] quit  [↑↓] history  [PgUp/PgDn] scroll",
             Style::default().fg(Color::DarkGray),
         ),
     ]))
@@ -103,25 +101,43 @@ fn render_output(frame: &mut Frame, app: &App, area: ratatui::layout::Rect) {
     let visible = output_height.min(total);
     let end = total.saturating_sub(app.scroll_offset);
     let start = end.saturating_sub(visible);
-    let visible_items: Vec<ListItem> = app.output.iter().enumerate().skip(start).take(visible).map(|(idx, line)| {
-        let Some((a, b)) = app.selection else {
-            return ListItem::new(Line::from(Span::styled(line.clone(), line_style(line))));
-        };
-        let (first, last) = if a <= b { (a, b) } else { (b, a) };
-        let chars: Vec<char> = line.chars().collect();
-        let selected_start = if idx >= first.0 && idx <= last.0 {
-            Some(if idx == first.0 { first.1 } else { 0 }..if idx == last.0 { last.1.saturating_add(1) } else { chars.len() })
-        } else { None };
-        let mut spans = Vec::new();
-        for (col, ch) in chars.iter().enumerate() {
-            let mut style = line_style(line);
-            if selected_start.as_ref().is_some_and(|range| range.contains(&col)) {
-                style = style.bg(Color::LightBlue).fg(Color::Black);
+    let visible_items: Vec<ListItem> = app
+        .output
+        .iter()
+        .enumerate()
+        .skip(start)
+        .take(visible)
+        .map(|(idx, line)| {
+            let Some((a, b)) = app.selection else {
+                return ListItem::new(Line::from(Span::styled(line.clone(), line_style(line))));
+            };
+            let (first, last) = if a <= b { (a, b) } else { (b, a) };
+            let chars: Vec<char> = line.chars().collect();
+            let selected_start = if idx >= first.0 && idx <= last.0 {
+                Some(
+                    if idx == first.0 { first.1 } else { 0 }..if idx == last.0 {
+                        last.1.saturating_add(1)
+                    } else {
+                        chars.len()
+                    },
+                )
+            } else {
+                None
+            };
+            let mut spans = Vec::new();
+            for (col, ch) in chars.iter().enumerate() {
+                let mut style = line_style(line);
+                if selected_start
+                    .as_ref()
+                    .is_some_and(|range| range.contains(&col))
+                {
+                    style = style.bg(Color::LightBlue).fg(Color::Black);
+                }
+                spans.push(Span::styled(ch.to_string(), style));
             }
-            spans.push(Span::styled(ch.to_string(), style));
-        }
-        ListItem::new(Line::from(spans))
-    }).collect();
+            ListItem::new(Line::from(spans))
+        })
+        .collect();
 
     let list = List::new(visible_items).block(
         Block::default()
@@ -154,10 +170,7 @@ fn render_input(frame: &mut Frame, app: &App, area: ratatui::layout::Rect) {
                 .borders(Borders::ALL)
                 .border_style(Style::default().fg(border_color))
                 .border_type(BorderType::Rounded)
-                .title(Span::styled(
-                    " Command (Enter → send \\n\\r) ",
-                    Style::default().fg(Color::Cyan),
-                )),
+                .title(Span::styled(" Command ", Style::default().fg(Color::Cyan))),
         );
 
     frame.render_widget(widget, area);
@@ -170,11 +183,11 @@ fn render_input(frame: &mut Frame, app: &App, area: ratatui::layout::Rect) {
 }
 
 fn line_style(line: &str) -> Style {
-    if line.starts_with("▶ ") {
+    if line.starts_with("> ") {
         Style::default().fg(Color::Yellow)
-    } else if line.starts_with("✖") || line.to_ascii_uppercase().starts_with("ERROR") {
+    } else if line.starts_with("[ERR]") || line.to_ascii_uppercase().starts_with("ERROR") {
         Style::default().fg(Color::Red)
-    } else if line == "OK" || line.starts_with("✔") || is_terminal_response(line) {
+    } else if line == "OK" || line.starts_with("[OK]") || is_terminal_response(line) {
         Style::default().fg(Color::Green)
     } else {
         Style::default().fg(Color::White)
