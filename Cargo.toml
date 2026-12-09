@@ -1,6 +1,6 @@
 [package]
 name = "atterm"
-version = "0.1.2"
+version = "0.1.3"
 edition = "2024"
 description = "UART Terminal to interact with iot devices using AT commands"
 repository = "https://github.com/mavenried/atterm"
