@@ -53,7 +53,7 @@ fn parse(cmd: &str) -> (&str, Option<&str>) {
 
 fn cmd_read(app: &mut App, path: &str) {
     let path = if std::path::Path::new(path).extension().is_none() {
-        format!("{}.at", path)
+        format!("{}.atterm", path)
     } else {
         path.to_owned()
     };
