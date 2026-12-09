@@ -110,7 +110,7 @@ pub fn tick_pending(app: &mut App, write_port: &Option<Arc<Mutex<Box<dyn SerialP
                         app.read_deadline = Instant::now() + dur;
                     }
                     PendingItem::Command(cmd) => {
-                        if let Some(ref port_lock) = write_port {
+                        if let Some(port_lock) = write_port {
                             app.push_output(format!("> {}", cmd));
                             let mut port = port_lock.lock().unwrap();
                             let payload = frame_command(&cmd);
@@ -149,7 +149,7 @@ pub fn send_command(
     cmd: &str,
     write_port: &Option<Arc<Mutex<Box<dyn SerialPort>>>>,
 ) {
-    if let Some(ref port_lock) = write_port {
+    if let Some(port_lock) = write_port {
         let mut port = port_lock.lock().unwrap();
         let payload = frame_command(cmd);
         if let Err(e) = port.write_all(payload.as_bytes()) {
